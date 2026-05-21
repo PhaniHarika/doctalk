@@ -1,4 +1,5 @@
 import os
+import streamlit as st
 from dotenv import load_dotenv
 from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -12,8 +13,14 @@ from langchain_groq import ChatGroq
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+# Works locally (.env) AND on Streamlit Cloud (secrets)
+try:
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY", "")
+except Exception:
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
 store = {}
 
 
@@ -23,15 +30,18 @@ def get_session_history(session_id: str):
     return store[session_id]
 
 
-def extract_text_from_pdfs(pdf_files):
+def extract_text_from_pdfs(pdf_files, max_pages=50):
     raw_text = ""
+    total_pages = 0
     for pdf in pdf_files:
         reader = PdfReader(pdf)
-        for page in reader.pages:
+        pages = reader.pages[:max_pages]
+        for page in pages:
             text = page.extract_text()
             if text:
                 raw_text += text
-    return raw_text
+                total_pages += 1
+    return raw_text, total_pages
 
 
 def split_text_into_chunks(raw_text):

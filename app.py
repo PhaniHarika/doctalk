@@ -37,7 +37,8 @@ with st.sidebar:
     if st.button("⚡ Process PDFs", type="primary"):
         if uploaded_files:
             with st.spinner("Reading and indexing..."):
-                raw_text = extract_text_from_pdfs(uploaded_files)
+                raw_text, total_pages = extract_text_from_pdfs(uploaded_files)
+                st.sidebar.caption(f"📄 {total_pages} pages processed (max 50)")
                 chunks = split_text_into_chunks(raw_text)
                 vector_store = build_vector_store(chunks)
                 st.session_state.conversation = build_conversation_chain(vector_store)
