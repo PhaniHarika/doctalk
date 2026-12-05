@@ -62,7 +62,7 @@ def build_vector_store(chunks):
 
 def build_conversation_chain(vector_store):
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         groq_api_key=GROQ_API_KEY,
         temperature=0.3
     )
